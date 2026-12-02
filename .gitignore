@@ -33,3 +33,7 @@ pnpm-debug.log*
 # Environment variables
 .env
 .env*.local
+
+# Rust / Desktop builds
+desktop/target/
+dist-desktop/

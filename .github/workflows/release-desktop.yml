@@ -1,0 +1,46 @@
+name: Build Desktop Installers (macOS & Windows)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - name: Build macOS .app & .dmg
+        run: |
+          chmod +x desktop/scripts/build-macos-dmg.sh
+          ./desktop/scripts/build-macos-dmg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bounce-Zero-macOS
+          path: dist-desktop/Bounce-Zero-macOS.dmg
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - name: Build Windows release binary
+        working-directory: desktop
+        run: cargo build --release
+      - name: Build Windows single-file .exe installer (NSIS)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-desktop | Out-Null
+          makensis desktop/scripts/installer.nsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bounce-Zero-Windows
+          path: dist-desktop/Bounce-Zero-Windows-Setup.exe

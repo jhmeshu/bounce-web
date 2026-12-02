@@ -1,0 +1,15 @@
+[package]
+name = "bounce-zero"
+version = "1.0.0"
+edition = "2021"
+description = "Bounce Zero — Native GPUI Desktop Edition"
+
+[dependencies]
+gpui = { version = "0.2.2", features = ["runtime_shaders"] }
+rodio = "0.23.0"
+dirs = "6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
